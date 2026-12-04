@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roulette Pizzeria - Tentez votre chance !</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --red: #D32F2F;
+      --red-dark: #9A0007;
+      --green: #2E7D32;
+      --green-dark: #1B5E20;
+      --cream: #FFFDF7;
+      --gold: #FBC02D;
+      --crust: #E69A38;
+      --crust-dark: #B86B14;
+      --text: #2C1E16;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background-color: var(--cream);
+      /* Motif nappe vichy subtil */
+      background-image:
+        linear-gradient(90deg, rgba(211, 47, 47, 0.08) 50%, transparent 50%),
+        linear-gradient(rgba(211, 47, 47, 0.08) 50%, transparent 50%);
+      background-size: 40px 40px;
+      overflow-x: hidden;
+    }
+
+    /* En-tête */
+    header {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      gap: 10px;
+    }
+
+    .logo {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--red);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-shadow: 1px 1px 0px #fff;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-top {
+      background: #fff;
+      border: 2px solid #e0d6c8;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 0 #e0d6c8;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .btn-top:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #e0d6c8;
+    }
+
+    /* Conteneur principal */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 20px 40px;
+      width: 100%;
+      max-width: 600px;
+      text-align: center;
+    }
+
+    h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+      color: var(--red);
+      margin-bottom: 6px;
+      text-shadow: 2px 2px 0 #fff;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 18px;
+    }
+
+    /* Saisie du prénom */
+    .player-box {
+      width: 100%;
+      max-width: 360px;
+      margin-bottom: 20px;
+      background: #fff;
+      padding: 14px 18px;
+      border-radius: 18px;
+      border: 3px solid var(--gold);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+    }
+
+    .player-box label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .player-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1.1rem;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      text-align: center;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .player-input:focus {
+      border-color: var(--red);
+    }
+
+    .player-error {
+      color: var(--red);
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-top: 6px;
+      display: none;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    .shake {
+      animation: shake 0.3s ease-in-out;
+      border-color: var(--red) !important;
+    }
+
+    /* Roue */
+    .wheel-wrapper {
+      position: relative;
+      width: min(88vw, 400px);
+      height: min(88vw, 400px);
+      margin: 10px auto 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Flèche en haut */
+    .pointer {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 20px solid transparent;
+      border-right: 20px solid transparent;
+      border-top: 38px solid var(--red);
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.35));
+      z-index: 10;
+    }
+
+    .pointer::after {
+      content: '';
+      position: absolute;
+      top: -38px;
+      left: -10px;
+      width: 20px;
+      height: 20px;
+      background: var(--gold);
+      border-radius: 50%;
+    }
+
+    /* Bordure façon croûte de pizza */
+    .wheel-crust {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      padding: 14px;
+      background: radial-gradient(circle, var(--crust) 60%, var(--crust-dark) 100%);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.22), inset 0 0 10px rgba(0,0,0,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: block;
+    }
+
+    /* Bouton central */
+    .spin-btn {
+      position: absolute;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ff5252, var(--red-dark));
+      border: 5px solid #fff;
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.35);
+      z-index: 5;
+      transition: transform 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .spin-btn:hover:not(:disabled) {
+      transform: scale(1.07);
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .spin-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    /* Légende des lots */
+    .prizes-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 480px;
+    }
+
+    .prize-badge {
+      background: #fff;
+      border: 2px solid #eee;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .result-emoji {
+      font-size: 4.5rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .result-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+
+    .result-desc {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 22px;
+      color: #555;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 24px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.1rem;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 4px 0 var(--green-dark);
+      transition: transform 0.1s;
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--green-dark);
+    }
+
+    .btn-secondary {
+      background: #f2f2f2;
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    /* Réglages Gérant */
+    .settings-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+      gap: 10px;
+    }
+
+    .settings-row input[type="number"] {
+      width: 70px;
+      padding: 6px;
+      border-radius: 8px;
+      border: 2px solid #ddd;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .history-list {
+      margin-top: 14px;
+      max-height: 160px;
+      overflow-y: auto;
+      background: #f9f9f9;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    .history-item {
+      padding: 5px 0;
+      border-bottom: 1px dashed #ddd;
+    }
+
+    /* QR Code */
+    #qrcode-container {
+      display: flex;
+      justify-content: center;
+      margin: 16px auto;
+      padding: 16px;
+      background: #fff;
+      border: 4px solid var(--red);
+      border-radius: 20px;
+      width: fit-content;
+    }
+
+    .url-input {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    /* Canvas Confettis */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 150;
+    }
+
+    /* Impression affiche QR */
+    @media print {
+      body * { visibility: hidden; }
+      #print-poster, #print-poster * { visibility: visible; }
+      #print-poster {
+        position: fixed;
+        inset: 0;
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background: #fff;
+        padding: 40px;
+      }
+    }
+
+    #print-poster { display: none; }
+  </style>
+</head>
+<body>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <header>
+    <div class="logo">🍕 LA ROULETTE DU CHEF</div>
+    <div class="header-actions">
+      <button class="btn-top" id="btnSound" title="Activer/Couper le son">🔊 Son</button>
+      <button class="btn-top" id="btnQR">📱 QR Code</button>
+      <button class="btn-top" id="btnSettings">⚙️ Réglages</button>
+    </div>
+  </header>
+
+  <main>
+    <h1>Tournez & Gagnez !</h1>
+    <p class="subtitle">1 tour offert avec votre commande 🇮🇹</p>
+
+    <!-- Champ Prénom -->
+    <div class="player-box" id="playerBox">
+      <label for="playerName">✍️ Entrez votre prénom pour jouer :</label>
+      <input type="text" id="playerName" class="player-input" placeholder="Ex : Lucas, Sarah..." maxlength="25" autocomplete="off">
+      <div class="player-error" id="playerError">⚠️ Merci d'indiquer votre prénom avant de tourner la roue !</div>
+    </div>
+
+    <!-- Roue -->
+    <div class="wheel-wrapper">
+      <div class="pointer"></div>
+      <div class="wheel-crust">
+        <canvas id="wheelCanvas" width="500" height="500"></canvas>
+      </div>
+      <button class="spin-btn" id="spinBtn">JOUER</button>
+    </div>
+
+    <!-- Légende -->
+    <div class="prizes-legend">
+      <div class="prize-badge">🍕 Pizza offerte</div>
+      <div class="prize-badge">🥤 Boisson 33cl</div>
+      <div class="prize-badge">🍾 Boisson 1L</div>
+      <div class="prize-badge">🥗 Salade</div>
+      <div class="prize-badge">❌ Perdu</div>
+    </div>
+  </main>
+
+  <!-- Modale Résultat -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal-card">
+      <span class="result-emoji" id="resEmoji">🍕</span>
+      <h2 class="result-title" id="resTitle">Bravo !</h2>
+      <p class="result-desc" id="resDesc">Vous avez gagné une Pizza !</p>
+      <button class="btn-primary" id="btnNextPlayer">Client suivant ➡️</button>
+    </div>
+  </div>
+
+  <!-- Modale QR Code -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal-card">
+      <h2 class="result-title" style="color: var(--red);">📱 QR Code Table / Comptoir</h2>
+      <p style="font-size: 0.9rem; color: #555;">Scannez ce code pour ouvrir la roulette sur téléphone :</p>
+      <div id="qrcode-container"></div>
+      <div style="text-align: left; margin-bottom: 14px;">
+        <label style="font-size: 0.85rem; font-weight: 800;">Lien web de votre roulette :</label>
+        <input type="text" id="qrUrlInput" class="url-input" placeholder="https://votre-pizzeria.fr/roulette">
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn-primary" id="btnDownloadQR" style="font-size: 0.95rem;">⬇️ Télécharger PNG</button>
+        <button class="btn-primary" id="btnPrintQR" style="background: var(--red); box-shadow: 0 4px 0 var(--red-dark); font-size: 0.95rem;">🖨️ Imprimer Affiche</button>
+      </div>
+      <button class="btn-secondary" onclick="closeModals()">Fermer</button>
+    </div>
+  </div>
+
+  <!-- Modale Réglages Gérant -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <h2 class="result-title">⚙️ Réglages Gérant</h2>
+      <p style="font-size: 0.85rem; color: #666; margin-bottom: 10px;">Ajustez le poids (probabilité) de chaque case :</p>
+
+      <div id="weightsContainer"></div>
+
+      <div class="settings-row" style="margin-top: 8px;">
+        <label for="requireNameToggle" style="font-weight: 800; font-size: 0.9rem;">Exiger le prénom du client</label>
+        <input type="checkbox" id="requireNameToggle" checked style="width: 20px; height: 20px;">
+      </div>
+
+      <div style="text-align: left; margin-top: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <strong style="font-size: 0.9rem;">📋 Historique des tirages :</strong>
+          <button id="btnClearHistory" style="background:none; border:none; color:var(--red); font-weight:800; cursor:pointer; font-size:0.8rem;">Effacer</button>
+        </div>
+        <div class="history-list" id="historyList">Aucun tirage enregistré.</div>
+      </div>
+
+      <button class="btn-primary" id="btnSaveSettings" style="margin-top: 16px;">Enregistrer</button>
+      <button class="btn-secondary" onclick="closeModals()">Annuler</button>
+    </div>
+  </div>
+
+  <!-- Zone cachée pour l'impression Affiche QR -->
+  <div id="print-poster">
+    <h1 style="font-size: 3rem; color: #D32F2F; font-family: 'Fredoka', sans-serif;">🍕 TENTEZ VOTRE CHANCE !</h1>
+    <p style="font-size: 1.5rem; margin: 10px 0 25px; font-weight: 800;">Scannez le QR Code et tournez la roue de la pizzeria</p>
+    <div id="print-qr-target" style="border: 6px solid #D32F2F; padding: 20px; border-radius: 24px;"></div>
+    <p style="font-size: 1.3rem; margin-top: 25px; font-weight: 800; color: #2E7D32;">
+      À GAGNER : 🍕 Pizza offerte • 🥤 Boisson 33cl • 🍾 Boisson 1L • 🥗 Salade
+    </p>
+  </div>
+
+  <script>
+    // --- CONFIGURATION DES LOTS ---
+    const defaultPrizes = [
+      { id: 'pizza', label: 'PIZZA', fullLabel: '1 Pizza offerte', emoji: '🍕', color: '#D32F2F', textColor: '#FFFFFF', weight: 10, isWin: true },
+      { id: 'boisson33', label: 'BOISSON 33CL', fullLabel: '1 Boisson 33cl', emoji: '🥤', color: '#FFFDF7', textColor: '#2C1E16', weight: 30, isWin: true },
+      { id: 'rien1', label: 'RIEN', fullLabel: 'Perdu (Rien)', emoji: '❌', color: '#2C1E16', textColor: '#FFFFFF', weight: 25, isWin: false },
+      { id: 'boisson1l', label: 'BOISSON 1L', fullLabel: '1 Boisson 1L', emoji: '🍾', color: '#2E7D32', textColor: '#FFFFFF', weight: 15, isWin: true },
+      { id: 'salade', label: 'SALADE', fullLabel: '1 Salade offerte', emoji: '🥗', color: '#FBC02D', textColor: '#2C1E16', weight: 20, isWin: true }
+    ];
+
+    let prizes = JSON.parse(localStorage.getItem('pizzeria_prizes')) || defaultPrizes;
+    let history = JSON.parse(localStorage.getItem('pizzeria_history')) || [];
+    let requireName = localStorage.getItem('pizzeria_require_name') !== 'false';
+    let soundEnabled = true;
+
+    // --- ÉLÉMENTS DOM ---
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    const spinBtn = document.getElementById('spinBtn');
+    const playerNameInput = document.getElementById('playerName');
+    const playerBox = document.getElementById('playerBox');
+    const playerError = document.getElementById('playerError');
+
+    let currentRotation = 0;
+    let isSpinning = false;
+
+    // --- AUDIO WEB API ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playTick() {
+      if (!soundEnabled) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.04);
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.04);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.04);
+    }
+
+    function playResultSound(isWin) {
+      if (!soundEnabled) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const notes = isWin ? [523.25, 659.25, 783.99, 1046.50] : [300, 220];
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = isWin ? 'sine' : 'sawtooth';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.12);
+        gain.gain.setValueAtTime(0.2, audioCtx.currentTime + idx * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + idx * 0.12 + 0.3);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + idx * 0.12);
+        osc.stop(audioCtx.currentTime + idx * 0.12 + 0.3);
+      });
+    }
+
+    document.getElementById('btnSound').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? '🔊 Son' : '🔇 Muet';
+    });
+
+    // --- DESSIN DE LA ROUE ---
+    function drawWheel() {
+      const numSegments = prizes.length;
+      const arcSize = (2 * Math.PI) / numSegments;
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      const radius = canvas.width / 2;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      prizes.forEach((prize, i) => {
+        const angle = currentRotation + i * arcSize;
+
+        // Part de pizza
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, radius, angle, angle + arcSize);
+        ctx.closePath();
+        ctx.fillStyle = prize.color;
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#E69A38';
+        ctx.stroke();
+
+        // Texte & Emoji
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate(angle + arcSize / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = prize.textColor;
+
+        ctx.font = 'bold 24px "Fredoka", sans-serif';
+        ctx.fillText(prize.label, radius - 32, 8);
+
+        ctx.font = '34px serif';
+        ctx.fillText(prize.emoji, radius - 145, 12);
+        ctx.restore();
+      });
+    }
+
+    // --- TIRAGE PONDÉRÉ ---
+    function pickWeightedPrize() {
+      const totalWeight = prizes.reduce((sum, p) => sum + Number(p.weight), 0);
+      if (totalWeight <= 0) return 0;
+      let random = Math.random() * totalWeight;
+      for (let i = 0; i < prizes.length; i++) {
+        if (random < prizes[i].weight) return i;
+        random -= prizes[i].weight;
+      }
+      return 0;
+    }
+
+    // --- LANCER LA ROUE ---
+    function startSpin() {
+      if (isSpinning) return;
+
+      const playerName = playerNameInput.value.trim();
+      if (requireName && !playerName) {
+        playerError.style.display = 'block';
+        playerBox.classList.remove('shake');
+        void playerBox.offsetWidth; // reset animation
+        playerBox.classList.add('shake');
+        playerNameInput.focus();
+        return;
+      }
+      playerError.style.display = 'none';
+
+      isSpinning = true;
+      spinBtn.disabled = true;
+
+      const winningIndex = pickWeightedPrize();
+      const numSegments = prizes.length;
+      const arcSize = (2 * Math.PI) / numSegments;
+
+      // La flèche est en haut (-Math.PI / 2)
+      const targetSegmentCenter = winningIndex * arcSize + arcSize / 2;
+      const randomOffset = (Math.random() - 0.5) * (arcSize * 0.65);
+      const extraSpins = (5 + Math.floor(Math.random() * 4)) * 2 * Math.PI;
+
+      const targetRotation = -Math.PI / 2 - targetSegmentCenter + randomOffset;
+      const normalizedCurrent = currentRotation % (2 * Math.PI);
+      let delta = targetRotation - normalizedCurrent;
+      if (delta < 0) delta += 2 * Math.PI;
+
+      const totalRotationToAdd = extraSpins + delta;
+      const startRotation = currentRotation;
+      const duration = 4500;
+      const startTime = performance.now();
+      let lastTickIndex = -1;
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Ease-out cubic
+        const ease = 1 - Math.pow(1 - progress, 3);
+
+        currentRotation = startRotation + totalRotationToAdd * ease;
+        drawWheel();
+
+        // Son de cliquetis à chaque segment
+        const currentPointerAngle = ((-Math.PI / 2 - currentRotation) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+        const currentIndex = Math.floor(currentPointerAngle / arcSize);
+        if (currentIndex !== lastTickIndex) {
+          playTick();
+          lastTickIndex = currentIndex;
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          spinBtn.disabled = false;
+          showResult(prizes[winningIndex], playerName || 'Client');
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    spinBtn.addEventListener('click', startSpin);
+    playerNameInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') startSpin();
+    });
+
+    // --- AFFICHAGE DU RÉSULTAT ---
+    function showResult(prize, playerName) {
+      const modal = document.getElementById('resultModal');
+      const resEmoji = document.getElementById('resEmoji');
+      const resTitle = document.getElementById('resTitle');
+      const resDesc = document.getElementById('resDesc');
+
+      resEmoji.textContent = prize.emoji;
+      if (prize.isWin) {
+        resTitle.textContent = `Bravo ${playerName} ! 🎉`;
+        resTitle.style.color = 'var(--green)';
+        resDesc.textContent = `Vous avez gagné : ${prize.fullLabel} !`;
+        launchConfetti();
+      } else {
+        resTitle.textContent = `Dommage ${playerName}...`;
+        resTitle.style.color = 'var(--red)';
+        resDesc.textContent = `C'est perdu pour cette fois ! Merci de votre visite.`;
+      }
+
+      playResultSound(prize.isWin);
+
+      // Enregistrer dans l'historique
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      history.unshift(`${timeStr} — <strong>${playerName}</strong> : ${prize.fullLabel} ${prize.emoji}`);
+      if (history.length > 50) history.pop();
+      localStorage.setItem('pizzeria_history', JSON.stringify(history));
+
+      modal.classList.add('active');
+    }
+
+    document.getElementById('btnNextPlayer').addEventListener('click', () => {
+      playerNameInput.value = '';
+      closeModals();
+      playerNameInput.focus();
+    });
+
+    // --- CONFETTIS ---
+    function launchConfetti() {
+      const cCanvas = document.getElementById('confettiCanvas');
+      const cCtx = cCanvas.getContext('2d');
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+
+      const particles = Array.from({ length: 90 }, () => ({
+        x: Math.random() * cCanvas.width,
+        y: Math.random() * cCanvas.height - cCanvas.height,
+        size: Math.random() * 10 + 6,
+        color: ['#D32F2F', '#2E7D32', '#FBC02D', '#FFFFFF'][Math.floor(Math.random() * 4)],
+        speedY: Math.random() * 4 + 3,
+        speedX: (Math.random() - 0.5) * 3,
+        rot: Math.random() * 360
+      }));
+
+      let frame = 0;
+      function drawConfetti() {
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        particles.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.rot += 5;
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate((p.rot * Math.PI) / 180);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          cCtx.restore();
+        });
+        frame++;
+        if (frame < 140) requestAnimationFrame(drawConfetti);
+        else cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      }
+      drawConfetti();
+    }
+
+    // --- QR CODE ---
+    const qrUrlInput = document.getElementById('qrUrlInput');
+    const qrContainer = document.getElementById('qrcode-container');
+
+    function generateQR(url) {
+      qrContainer.innerHTML = '';
+      new QRCode(qrContainer, {
+        text: url || window.location.href,
+        width: 190,
+        height: 190,
+        colorDark: '#2C1E16',
+        colorLight: '#FFFFFF',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    document.getElementById('btnQR').addEventListener('click', () => {
+      const savedUrl = localStorage.getItem('pizzeria_qr_url') || window.location.href;
+      qrUrlInput.value = savedUrl;
+      generateQR(savedUrl);
+      document.getElementById('qrModal').classList.add('active');
+    });
+
+    qrUrlInput.addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      localStorage.setItem('pizzeria_qr_url', val);
+      generateQR(val || window.location.href);
+    });
+
+    document.getElementById('btnDownloadQR').addEventListener('click', () => {
+      const img = qrContainer.querySelector('img');
+      if (!img) return;
+      const link = document.createElement('a');
+      link.download = 'qrcode-roulette-pizzeria.png';
+      link.href = img.src;
+      link.click();
+    });
+
+    document.getElementById('btnPrintQR').addEventListener('click', () => {
+      const printTarget = document.getElementById('print-qr-target');
+      printTarget.innerHTML = '';
+      new QRCode(printTarget, {
+        text: qrUrlInput.value.trim() || window.location.href,
+        width: 260,
+        height: 260,
+        colorDark: '#2C1E16',
+        colorLight: '#FFFFFF'
+      });
+      setTimeout(() => window.print(), 200);
+    });
+
+    // --- RÉGLAGES GÉRANT ---
+    document.getElementById('btnSettings').addEventListener('click', () => {
+      const container = document.getElementById('weightsContainer');
+      container.innerHTML = '';
+      prizes.forEach((p, idx) => {
+        container.innerHTML += `
+          <div class="settings-row">
+            <span style="font-weight:800;">${p.emoji} ${p.fullLabel}</span>
+            <input type="number" min="0" max="100" value="${p.weight}" data-idx="${idx}" class="weight-input">
+          </div>
+        `;
+      });
+
+      document.getElementById('requireNameToggle').checked = requireName;
+
+      const histList = document.getElementById('historyList');
+      histList.innerHTML = history.length
+        ? history.map(item => `<div class="history-item">${item}</div>`).join('')
+        : 'Aucun tirage enregistré.';
+
+      document.getElementById('settingsModal').classList.add('active');
+    });
+
+    document.getElementById('btnSaveSettings').addEventListener('click', () => {
+      document.querySelectorAll('.weight-input').forEach(input => {
+        const idx = input.getAttribute('data-idx');
+        prizes[idx].weight = Math.max(0, Number(input.value));
+      });
+      requireName = document.getElementById('requireNameToggle').checked;
+
+      localStorage.setItem('pizzeria_prizes', JSON.stringify(prizes));
+      localStorage.setItem('pizzeria_require_name', requireName);
+      playerBox.style.display = requireName ? 'block' : 'none';
+      closeModals();
+    });
+
+    document.getElementById('btnClearHistory').addEventListener('click', () => {
+      history = [];
+      localStorage.removeItem('pizzeria_history');
+      document.getElementById('historyList').innerHTML = 'Aucun tirage enregistré.';
+    });
+
+    function closeModals() {
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('active'));
+    }
+
+    // Initialisation
+    playerBox.style.display = requireName ? 'block' : 'none';
+    drawWheel();
+  </script>
+</body>
+</html>
